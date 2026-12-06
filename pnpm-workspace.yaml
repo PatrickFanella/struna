@@ -2,3 +2,7 @@
 allowBuilds:
   core-js: false
   es5-ext: false
+
+# epubjs 0.3.93 asks for @xmldom/xmldom ^0.7.5; 0.8.15 fixes the 0.7 advisories and keeps the parser API epubjs uses.
+overrides:
+  '@xmldom/xmldom': ^0.8.15
