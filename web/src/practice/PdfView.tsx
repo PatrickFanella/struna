@@ -30,7 +30,7 @@ export function PdfView({ src, storageKey, defaultFit = "width" }: { src: string
     const task = getDocument({ url: src, httpHeaders: { "x-struna": "1" } });
     task.promise.then(
       (d) => {
-        if (cancelled) return void d.destroy();
+        if (cancelled) return void d.loadingTask.destroy();
         setDoc(d);
         setPage((p) => Math.min(Math.max(1, p), d.numPages));
       },
