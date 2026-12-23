@@ -9,8 +9,8 @@ import { cleanStem, dispositionName, type Internals, isPublicAddress, kindOf, na
 
 test("isPublicAddress refuses everything that is not the public internet", () => {
   const refused = [
-    "127.0.0.1", "127.8.9.10", "0.0.0.0", "0.1.2.3", "10.0.0.50", "10.255.255.255", "172.16.0.1", "172.31.255.255", "192.168.1.1",
-    "169.254.169.254", "100.64.0.1", "100.65.164.66", "100.127.255.255", "224.0.0.1", "239.255.255.250", "240.0.0.1", "255.255.255.255",
+    "127.0.0.1", "127.8.9.10", "0.0.0.0", "0.1.2.3", "10.1.2.3", "10.255.255.255", "172.16.0.1", "172.31.255.255", "192.168.1.1",
+    "169.254.169.254", "100.64.0.1", "100.100.1.2", "100.127.255.255", "224.0.0.1", "239.255.255.250", "240.0.0.1", "255.255.255.255",
     "192.0.0.8", "198.18.0.1",
     "::", "::1", "fe80::1", "febf::1", "fc00::1", "fd12:3456::1", "ff02::1", "fec0::1",
     "::ffff:127.0.0.1", "::ffff:7f00:1", "::ffff:10.0.0.1", "::ffff:a00:1", "::ffff:169.254.169.254", "::ffff:192.168.0.1", "::ffff:100.64.0.1", "0:0:0:0:0:ffff:7f00:1",
@@ -40,7 +40,7 @@ test("vetHost refuses a name when any of its addresses is private, and IP litera
   await assert.rejects(vetHost(u("http://files.test/a"), { lookup: async () => Promise.reject(new Error("ENOTFOUND")) }), /not found/);
   // The URL parser turns these into dotted or bracketed literals; none reaches DNS.
   const never: Internals = { lookup: async () => assert.fail("looked up an IP literal") };
-  for (const lit of ["http://127.0.0.1/", "http://2130706433/", "http://0x7f.0.0.1/", "http://0177.0.0.1/", "http://127.1/", "http://0/", "http://[::1]/", "http://[::ffff:127.0.0.1]/", "http://[::ffff:7f00:1]/", "http://10.0.0.50/", "http://169.254.169.254/latest/meta-data/", "http://[fe80::1]/", "http://100.65.164.66/"])
+  for (const lit of ["http://127.0.0.1/", "http://2130706433/", "http://0x7f.0.0.1/", "http://0177.0.0.1/", "http://127.1/", "http://0/", "http://[::1]/", "http://[::ffff:127.0.0.1]/", "http://[::ffff:7f00:1]/", "http://10.1.2.3/", "http://169.254.169.254/latest/meta-data/", "http://[fe80::1]/", "http://100.100.1.2/"])
     await assert.rejects(vetHost(u(lit), never), /private or local/, lit);
   assert.equal(await vetHost(u("http://93.184.216.34/"), never), "93.184.216.34");
   // Without a test resolver, "localhost" resolves through the system and is refused.
@@ -152,7 +152,7 @@ before(async () => {
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), "guitar-fetch-"));
   hits.length = 0;
-  dns = { "files.test": [PUBLIC], "other.test": ["8.8.4.4"], "inside.test": ["10.0.0.50"], "mixed.test": [PUBLIC, "127.0.0.1"] };
+  dns = { "files.test": [PUBLIC], "other.test": ["8.8.4.4"], "inside.test": ["10.1.2.3"], "mixed.test": [PUBLIC, "127.0.0.1"] };
 });
 after(async () => {
   server.closeAllConnections();
@@ -237,7 +237,7 @@ test("saveUrl follows at most three redirects and checks every hop", async () =>
     ["http://mixed.test/file.pdf", /private or local/],
     ["http://169.254.169.254/latest/meta-data/", /private or local/],
     ["http://[::1]/file.pdf", /private or local/],
-    ["http://[::ffff:10.0.0.50]/file.pdf", /private or local/],
+    ["http://[::ffff:10.1.2.3]/file.pdf", /private or local/],
     ["http://user:pw@files.test/file.pdf", /user name or password/],
     ["file:///etc/passwd", /only http and https/],
     ["ftp://files.test/file.pdf", /only http and https/],
@@ -248,7 +248,7 @@ test("saveUrl follows at most three redirects and checks every hop", async () =>
 });
 
 test("saveUrl refuses private targets before connecting", async () => {
-  for (const url of ["http://inside.test/file.pdf", "http://mixed.test/file.pdf", "http://127.0.0.1/file.pdf", `http://127.0.0.1:${port}/file.pdf`, "http://unknown.test/file.pdf", "http://10.0.0.50/file.pdf", "https://[fd00::1]/file.pdf"])
+  for (const url of ["http://inside.test/file.pdf", "http://mixed.test/file.pdf", "http://127.0.0.1/file.pdf", `http://127.0.0.1:${port}/file.pdf`, "http://unknown.test/file.pdf", "http://10.1.2.3/file.pdf", "https://[fd00::1]/file.pdf"])
     await assert.rejects(saveUrl(url, dir, {}, t), SaveError, url);
   // The real resolver, with no test seam at all: loopback by name is refused.
   await assert.rejects(saveUrl(`http://localhost/file.pdf`, dir), /private or local/);

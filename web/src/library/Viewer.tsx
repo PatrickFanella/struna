@@ -51,7 +51,7 @@ export function Viewer({ item, onClose, onPractice }: { item: LibItem; onClose: 
           </div>
         )}
         {onPractice && <button className="btn outline" onClick={onPractice}>Use in practice</button>}
-        {item.calibreId && <a className="linkbtn" href={`https://books.subcult.tv/book/${item.calibreId}`} target="_blank" rel="noreferrer">Open in Calibre-Web</a>}
+        {item.calibreUrl && <a className="linkbtn" href={item.calibreUrl} target="_blank" rel="noreferrer">Open in Calibre-Web</a>}
       </div>
       <div className="vbody">{body}</div>
     </div>

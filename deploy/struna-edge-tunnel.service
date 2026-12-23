@@ -1,8 +1,13 @@
+# Example user unit for the reverse proxy's machine. Replace before installing:
+#
+#   TUNNEL_ADDRESS:PORT   a private address the proxy can reach, as in struna.Caddyfile
+#   APP_UID               the user id Struna runs as (`id -u`)
+#   APP_HOST              the SSH name of the machine that runs Struna
 [Unit]
-Description=Private SSH path to Kvant struna
+Description=Private SSH path to Struna
 [Service]
 Type=simple
-ExecStart=/usr/bin/ssh -N -T -o ControlMaster=no -o ControlPath=none -o BatchMode=yes -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -L 172.20.0.1:34948:/run/user/1000/guitar-room/http.sock kvant
+ExecStart=/usr/bin/ssh -N -T -o ControlMaster=no -o ControlPath=none -o BatchMode=yes -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -L TUNNEL_ADDRESS:PORT:/run/user/APP_UID/struna/http.sock APP_HOST
 Restart=on-failure
 RestartSec=5
 UMask=0077

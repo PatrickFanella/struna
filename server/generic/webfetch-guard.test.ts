@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { hookAnswer, webFetchRefusal, webFetchSettings } from "./webfetch-guard.ts";
 
-const dns: Record<string, string[]> = { "lessons.example.org": ["93.184.216.34"], "rebind.example.org": ["93.184.216.34", "10.0.0.50"], "inside.example.org": ["192.168.1.10"], "tailnet.example.org": ["100.65.164.66"] };
+const dns: Record<string, string[]> = { "lessons.example.org": ["93.184.216.34"], "rebind.example.org": ["93.184.216.34", "10.1.2.3"], "inside.example.org": ["192.168.1.10"], "tailnet.example.org": ["100.100.1.2"] };
 const resolve = async (h: string) => {
   if (!dns[h]) throw new Error("ENOTFOUND");
   return dns[h]!;
@@ -18,7 +18,7 @@ test("WebFetch may open public https pages only", async () => {
     ["https://[::1]/", /IP number/],
     ["https://169.254.169.254/latest", /IP number/],
     ["https://localhost/", /local or private host name/],
-    ["https://kvant.mooneye-mintaka.ts.net/", /local or private host name/],
+    ["https://box.example-tailnet.ts.net/", /local or private host name/],
     ["https://printer.local/", /local or private host name/],
     ["https://inside.example.org/", /private or local network/],
     ["https://tailnet.example.org/", /private or local network/],

@@ -4,7 +4,7 @@
 
 The tested application commit is `83d4d04e8f151224e2e15f50485859ac35fdc92f`, main after [PR #55](https://github.com/PatrickFanella/struna/pull/55). Every #29 prerequisite was read back as closed on GitHub. This PR changes regression harnesses, a scratch launcher and evidence only; it changes no server or web application code. The report's finding IDs and requirements come from the current work issues linked by roadmap #2, which cite the November 14 PDF; the original PDF was not re-audited in this run.
 
-Evidence was collected on Kvant/Linux with Node `v24.22.1`, pnpm `12.18.0` and system Chromium `156.0.8078.79`. The shared T3 browser used Chrome headless shell `157.0.8103.78`. All writes used new scratch home/state/cache directories, fixture vault/media copies and offline provider stand-ins. No production logs, recordings or provider requests were submitted.
+Evidence was collected on Linux with Node `v24.22.1`, pnpm `12.18.0` and system Chromium `156.0.8078.79`. The shared T3 browser used Chrome headless shell `157.0.8103.78`. All writes used new scratch home/state/cache directories, fixture vault/media copies and offline provider stand-ins. No production logs, recordings or provider requests were submitted.
 
 [Machine-readable evidence](wave-4/evidence.json) records results, exact harness SHA-256 values, screenshot hashes and artifact locations. [Operator checks](wave-4-manual.md) supplies the remaining device/audio/screen-reader procedure and a runnable scratch fixture.
 
@@ -90,7 +90,7 @@ The shared browser tab and owned manual fixture server were closed/stopped after
 
 - [320 Light material review](wave-4/320-light-review.png)
 - [390 Dark expanded reader](wave-4/390-dark-reader.png)
-- [1003 Device session](wave-4/1003-device-session.png)
+- [1003 Device session](wave-4/1003-device-session.png) (the host name in the Coach pane was blanked on 2026-12-22)
 - [Native 200% Coach prompts](wave-4/native-200-coach.png)
 - [Native 200% Materials empty result](wave-4/native-200-materials-no-results.png)
 - [Shared-browser missing microphone](wave-4/shared-browser-no-microphone.png)

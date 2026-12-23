@@ -6,7 +6,7 @@ Visual update, November 14, 2026: [Struna’s app system](struna-design.md) repl
 
 ## Intent
 
-A private web app for practicing guitar on Kvant. When the owner opens it with the guitar in hand, it starts today's session from the plan already in the Ars Malefica vault. The lesson library is a secondary area, and the Guitar Pro tab collection is a third. A chat panel talks to Claude or ChatGPT through the owner's existing subscriptions, with no API keys.
+A private web app for practicing guitar, on the owner's server. When the owner opens it with the guitar in hand, it starts today's session from the plan already in the owner's Obsidian vault. The lesson library is a secondary area, and the Guitar Pro tab collection is a third. A chat panel talks to Claude or ChatGPT through the owner's existing subscriptions, with no API keys.
 
 The vault plan already exists and is unused: the progress ledger still says "baseline pending" from 2026-08-06, and the one session log (2026-08-26) is mostly blank. The app exists to lower the friction of starting a session and to capture evidence without typing into Obsidian.
 
@@ -18,7 +18,7 @@ The vault plan already exists and is unused: the progress ledger still says "bas
 4. A chat panel using the Claude subscription (`claude` CLI) or ChatGPT subscription (`codex` CLI). It knows the current block and screen, and can use the vault's `guitar-practice-coach` skill.
 5. A searchable library of all guitar lesson media: videos, PDFs, ebooks.
 6. A separate browser for the Guitar Pro tab collection, with a tab player.
-7. Public URL behind Authelia, usable from an iPad or phone on a music stand.
+7. Public URL behind a login, usable from an iPad or phone on a music stand.
 
 ## Non-goals
 
@@ -33,13 +33,13 @@ The vault plan already exists and is unused: the progress ledger still says "bas
 
 - Making a practice session feel like using software: more than a tap or two before playing, or forms to fill in mid-session.
 - Advancing on calendar time or checked boxes. The vault's rule is that only evidence advances the plan.
-- Exposing the owner-only Country Guitar Online archive or the vault to anyone but the owner: a route that skips Authelia, a listener on the LAN or tailnet, or search-engine indexing.
+- Exposing the owner-only Country Guitar Online archive or the vault to anyone but the owner: a route that skips the login, a listener on the private network, or search-engine indexing.
 - Giving the chat broad write or shell access to the vault or home directory.
 
 ## Constraints
 
-- **Host:** Kvant (Debian 13, Node 24.22, ffmpeg installed). The media, the vault and the signed-in `claude` and `codex` CLIs are all here.
-- **Access:** `struna.subcult.tv` through Almaz Caddy with `import authelia`. Authelia has one user (`onnwee`). The `*.subcult.tv` default policy is one-factor; no Authelia change is needed. The app listens on Kvant loopback only. Almaz reaches it through an SSH tunnel unit bound to the Caddy bridge gateway, following `prichal-public-staging-edge-tunnel.service`. Pass `ControlMaster=no,ControlPath=none` (see the Tdarr tunnel note in the Kvant briefing). As defense in depth, the app rejects requests whose Authelia `Remote-User` header is not `onnwee`. Send `X-Robots-Tag: noindex` on every response.
+- **Host:** one Linux server with Node 24.22 and ffmpeg. The media, the vault and the signed-in `claude` and `codex` CLIs are all here.
+- **Access:** a public name through a reverse proxy that requires a login. The app listens on loopback only; the proxy, on another host, reaches it through an SSH tunnel unit. As defense in depth, the app rejects requests whose `Remote-User` header is not the owner's login. Send `X-Robots-Tag: noindex` on every response.
 - **Archive handling:** the Country Guitar Online archive README says owner-only and not to sync it to public services. Serving it to the authenticated owner is fine; caching or uploading it elsewhere is not.
 - **Vault writes:** the vault is a Git repository with Obsidian Sync. Other agents and devices edit it. The app writes only new files, plus appends inside its own files. It never rewrites notes it did not create, and it does not commit. The owner or the coach commits.
 - **Devices:** iPad or phone on a stand first, so iOS Safari must work. Sampled videos are all H.264. 140 of 645 are `.mkv`, which Safari cannot play.
@@ -47,18 +47,18 @@ The vault plan already exists and is unused: the progress ledger still says "bas
 
 ## Where the material lives
 
-All under `~/Documents/Reference Library/Ars Malefica/Guitar/` (the real path is under `/home/shared/Documents`), consolidated on 2026-11-13:
+All under one Guitar folder (`STRUNA_MEDIA_ROOT`), consolidated on 2026-11-13:
 
 | Folder | Contents |
 |---|---|
 | `Lesson Videos/ArtistWorks/` | Bryan Sutton, Chris Eldridge and Tyler Grant toolkit videos and backing tracks |
 | `Lesson Videos/Country Guitar Online/` | 73 free-lesson video folders with `.info.json`, thumbnails and subtitles |
-| `Books/` | 7 guitar books (PDF/EPUB), including the Tony Rice Collection Tab Book; `Books/Music Books/` holds 12 files for the 9 Calibre music books. Copied back from Calibre-Web on 2026-11-14 (receipt `~/.local/state/guitar-books-from-calibre-20261114.json`) |
+| `Books/` | 7 guitar books (PDF/EPUB), including the Tony Rice Collection Tab Book; `Books/Music Books/` holds 12 files for the 9 Calibre music books. Copied from Calibre-Web on 2026-11-14, with a receipt that records each book's Calibre ID |
 | `Source Archives/Country Guitar Online Assessment Archive - 2026-08-07/` | 5,231 files: 466 stream captures, 294 PDFs, MP3s, SQLite ledgers (`00-Reports-and-Ledgers/media-archive.sqlite3`, `stream-archive.sqlite3`) and `ORGANIZATION-MANIFEST.json` |
 | `Restricted or Rights Review/Guitar Pro Tabs and Wiring/` | `Collection/Guitar_Pro_Tabs` (about 21,100 gp3, 3,500 gp4, 5 gp5), wiring diagrams, pedal export |
 | `Restricted or Rights Review/Music Sheets/` | two zips: Real Book and fake-book PDFs, and the owner's own song sheets (`.odt`, `.docx`, `.pdf`) |
 
-In the vault (`~/Work/Vaults/Ars Malefica/001 Projects/Threads/Guitar/`):
+In the vault (`001 Projects/Threads/Guitar/`):
 
 - `Practice/Guitar Practice System.md`: the session structure, speed rule, weekly rhythm and 15-minute floor.
 - `Practice/Current Practice Block.md`: front-matter `active-block` holds the path to the active block note.
@@ -69,15 +69,15 @@ In the vault (`~/Work/Vaults/Ars Malefica/001 Projects/Threads/Guitar/`):
 - `Tabs/*.tg`: four TuxGuitar studies used by Block 01.
 - `Sources/Raw/Country Guitar Online/Articles/*.md`: 73 article notes with titles, source URLs and `video-archive:` paths. Use them as titles and descriptions for the CGO lesson videos.
 
-Calibre-Web (`books.subcult.tv`, Almaz, library `/mnt/arkhiv/Books`) holds the books. On 2026-11-13 an owner-requested document triage moved the seven guitar books there and deleted their Kvant copies, and on 2026-11-14, at the owner's request, all of them were copied back to `Guitar/Books/` so they are always available on Kvant. Calibre-Web keeps its copies. Guitar books: IDs 1080, 1081, 1084, 1098, 1099, 1112 (Tony Rice Collection Tab Book) and 1113. Music books (fake books and songbooks): IDs 850–853, 988 and 1003–1006. Calibre-Web has its own PDF and EPUB reader at `/read/<id>/<format>`.
+Calibre-Web also holds the books. The copies in `Guitar/Books/` are the ones the app reads, so they are always available on the server. Calibre-Web has its own PDF and EPUB reader at `/read/<id>/<format>`.
 
 ## Approaches considered
 
-1. **One small web app on Kvant (chosen).** Practice screen, library, tab browser and chat in one page. The chat runs the signed-in CLIs from inside the vault, so it shares the practice screen's context.
+1. **One small web app on the server (chosen).** Practice screen, library, tab browser and chat in one page. The chat runs the signed-in CLIs from inside the vault, so it shares the practice screen's context.
 2. **Open WebUI for chat plus a separate practice and library page.** A polished chat comes free, but it is two apps, the chat cannot see the practice screen, and it needs a fragile adapter that makes the CLIs look like an OpenAI API.
 3. **T3 for chat plus a practice and library page.** The least chat code. But T3 threads are coding sessions that can edit files, which is awkward on a phone or iPad at the stand.
 
-The owner chose 1, published publicly behind Authelia rather than tailnet-only.
+The owner chose 1, published behind a login rather than on the private network only.
 
 ## Design
 
@@ -172,7 +172,7 @@ One sheet with two segments, **Tuner** and **Metronome**. A button in the header
   - `.mkv` files are remuxed once to MP4 on first play, copying the video stream; audio is converted to AAC if Safari can't play the original. The remuxed copies are cached outside the media folder.
   - PDFs open in pdf.js and EPUBs in an EPUB reader.
   - The Music Sheets zips are listed by entry and opened from inside the zip.
-  - Books open in the app: PDFs in pdf.js, EPUBs in an EPUB reader. Each book also links to its Calibre-Web page (`books.subcult.tv/book/<id>`).
+  - Books open in the app: PDFs in pdf.js, EPUBs in an EPUB reader. Each book also links to its Calibre-Web page (`/book/<id>`).
 - **"Use in practice":** opens the item in the practice material pane for the current session only. It does not change the block.
 
 ### Tabs
@@ -196,13 +196,10 @@ One sheet with two segments, **Tuner** and **Metronome**. A button in the header
 ### Server and deployment
 
 - **Code:** one TypeScript repository: a Node server (static files, file streaming, index, chat process management) and a React single-page app built with Vite. SQLite for app state, the index and chat history. State lives under `~/.local/state/struna/`, the remux cache under `~/.cache/struna/`.
-- **Kvant:** user systemd unit `struna.service` (lingering is already on), loopback port chosen by the builder. The index scan runs at startup and on demand from the Library screen.
-- **Almaz:**
-  - `sites/struna.Caddyfile`: `http://struna.subcult.tv { import authelia; reverse_proxy 172.20.0.1:<port> }`;
-  - user unit `struna-edge-tunnel.service`;
-  - Caddy validation, then reload, per the existing site procedure.
-- **Repository:** GitHub `PatrickFanella/struna`, private, GitHub workflow; secondary Gitea copy, checkout at `~/Work/PatrickFanella/struna`.
-- **Documentation:** after deploy, add a dated section to the Kvant and Almaz host briefings in Machinum.
+- **Server:** user systemd unit `struna.service`, loopback port chosen by the builder. The index scan runs at startup and on demand from the Library screen.
+- **Reverse proxy:** a Caddy site that requires a login and forwards to the tunnel, and the user unit `struna-edge-tunnel.service`. Validate the Caddy config, then reload.
+- **Repository:** GitHub `PatrickFanella/struna`, GitHub workflow.
+- **Documentation:** after deploy, record it in the private host notes.
 
 ## Decided by the owner
 
@@ -210,20 +207,19 @@ One sheet with two segments, **Tuner** and **Metronome**. A button in the header
 - The library covers the consolidated Guitar folder, other lesson PDFs, the Tony Rice book, and Calibre guitar books. All books are kept locally in `Guitar/Books/` (copied back from Calibre-Web), with Calibre-Web links.
 - Chat covers both Claude and ChatGPT, through subscriptions, not API keys.
 - Option 1: a single app.
-- Public hostname behind Authelia, not tailnet-only.
+- Public hostname behind a login, not private-network only.
 - All guitar media consolidated into one folder, with the originals removed (done 2026-11-13).
 
 ## Calls made by the designer (owner may override)
 
-- Name `struna`, host `struna.subcult.tv`, private GitHub repository under `PatrickFanella`.
+- Name `struna`, GitHub repository under `PatrickFanella`.
 - iPad or phone layout first.
 - Week and session type derived from logged sessions, never the calendar. A session counts only when its log has a clean working tempo, so the blank 2026-08-26 log does not count and today starts at Block 01, Week 1, Session 1 (baseline).
 - Session 7 is "prove", as in the practice system. Block 01's cross-training day is an extra optional session that does not advance the count.
 - One log file per session, never appending to or editing an existing log.
 - Recordings stored in the media folder, not the vault.
 - Chat writes limited to the Guitar thread folder. Claude may run only the coach's validator. Codex keeps its sandboxed shell, which is needed for Codex to work at all.
-- Authelia already passes `Remote-User` (`copy_headers` in the shared snippet, checked 2026-11-13), so the app's owner check works.
-- Keep Authelia's default one-factor policy rather than adding an owner-only two-factor rule (adding a rule needs an Authelia restart, which signs out all sessions).
+- The login proxy passes `Remote-User`, so the app's owner check works.
 - No Super Productivity integration yet.
 
 ## Left to the builder

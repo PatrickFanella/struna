@@ -9,8 +9,6 @@ A practice room for guitar you host yourself. Open a plan, work through timed st
 
 **In development.** One instance serves one player. Struna has no public release yet.
 
-[GitHub](https://github.com/PatrickFanella/struna) is the primary repository. [Gitea](https://git.subcult.tv/PatrickFanella/struna) is the secondary copy and is configured as a fetch-only remote.
-
 ## A session in Struna
 
 - Start the session your plan calls for. Keep the lesson, sheet or tab beside the stage timer.
@@ -70,7 +68,7 @@ The API listens on `127.0.0.1:5182` and Vite on `127.0.0.1:5183`. Open the API's
 | `CLAUDE_MODEL`, `CODEX_MODEL` | CLI defaults | Model overrides for local CLI coaches. |
 | `STRUNA_NO_SCAN` | Unset | Skip startup library and tab scans. |
 
-Personal mode additionally accepts `STRUNA_VAULT_ROOT`, `STRUNA_THREAD`, `STRUNA_MEDIA_ROOT` and `STRUNA_CALIBRE_RECEIPT`. See [personal mode](docs/personal-mode.md) for the layout and its write boundaries.
+Personal mode additionally accepts `STRUNA_VAULT_ROOT`, `STRUNA_THREAD`, `STRUNA_MEDIA_ROOT`, `STRUNA_CALIBRE_RECEIPT` and `STRUNA_CALIBRE_URL`. See [personal mode](docs/personal-mode.md) for the layout and its write boundaries.
 
 ## Hosting and coach access
 
@@ -82,7 +80,7 @@ Local subscription coaches use existing CLI logins. The app removes API-key sett
 
 The account-based hosted mode remains scratch-only: production refuses its practice enablement switch. Its optional Coach supports a player-owned OpenAI API key through a direct Responses adapter, with an explicit connection test before sending. Hosted requests never use the owner CLI logins or custom endpoints; an explicit Send shares the displayed practice context and recent conversation. An explicit plan-preview request also shares the current plan; only deliberate Apply changes it. See [Wave 7 plan authority](docs/verification/roadmap-77-wave-7-plan-apply.md) and [Wave 8 qualification](docs/verification/roadmap-77-wave-8.md) for evidence and the remaining public-access/provider/device checkpoints.
 
-Deployment templates are [struna-studio.service](deploy/struna-studio.service), [struna.service](deploy/struna.service), [struna-edge-tunnel.service](deploy/struna-edge-tunnel.service) and [struna.Caddyfile](deploy/struna.Caddyfile). The personal unit and tunnel retain the existing checkout, socket and secret paths for compatibility; the Studio unit is a new-install example. Adapt paths before installing them. Do not enable a replacement unit alongside the existing writer. Repository changes do not update installed units or restart services.
+Deployment templates are [struna-studio.service](deploy/struna-studio.service), [struna.service](deploy/struna.service), [struna-edge-tunnel.service](deploy/struna-edge-tunnel.service) and [struna.Caddyfile](deploy/struna.Caddyfile). They are examples with placeholders: fill in the paths, addresses and names before installing them. Do not enable a replacement unit alongside the existing writer. Repository changes do not update installed units or restart services.
 
 ## Your files
 
@@ -97,11 +95,12 @@ The name changed from Guitar Room to Struna. Existing installations can upgrade 
 - `STRUNA_*` variables take precedence. Old `GUITAR_*` variables remain accepted, including `GUITAR_MODE=generic`, which selects Studio mode.
 - When no explicit path is set, existing `guitar-room` / `guitar-room-generic` state and cache folders and an existing `~/Guitar Room` studio are reused if the corresponding Struna folder does not exist. If both exist, Struna uses the new folder. Set explicit paths to choose another location.
 - An existing `guitar-room.sqlite` remains in use if the selected state folder has no `struna.sqlite`. Files are not copied, moved or deleted during this fallback.
+- Personal mode no longer assumes one owner's folders. Set `STRUNA_VAULT_ROOT` and `STRUNA_MEDIA_ROOT`, and `STRUNA_CALIBRE_RECEIPT` with `STRUNA_CALIBRE_URL` for Calibre-Web links, before upgrading a personal-mode instance.
 - Browser preferences and an in-progress session are read from their old keys when no new key exists. New settings use `struna.*`.
 - The server accepts the old `x-guitar-room` and `x-guitar-room-token` headers and access cookie as well as the new `x-struna` and `x-struna-token` names.
 - Installed service names, secret files, sockets and checkout paths remain where they are until an operator migrates them. Use the new templates for new installs; retain explicit old paths while replacing a live unit.
 
-For an existing clone, set `origin` to `https://github.com/PatrickFanella/struna.git`, keep Gitea as `gitea`, and set `git config remote.pushDefault origin`. The hosted rename keeps the repository history. Local checkout folders do not have to be renamed.
+For an existing clone, set `origin` to `https://github.com/PatrickFanella/struna.git`. The hosted rename keeps the repository history. Local checkout folders do not have to be renamed.
 
 ## Development and verification
 

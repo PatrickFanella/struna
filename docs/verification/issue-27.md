@@ -1,6 +1,6 @@
 # Issue #27: Coach provider and prompt clarity
 
-Verified 2026-11-14 on Kvant with Chromium and the repository's fake Coach CLI.
+Verified 2026-11-14 on Linux with Chromium and the repository's fake Coach CLI.
 Only fresh scratch STRUNA_HOME, STRUNA_STATE_DIR and STRUNA_CACHE_DIR paths were
 used. No real provider requests, credentials, player data or deployment used.
 

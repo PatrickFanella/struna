@@ -31,7 +31,7 @@ function timeZone(): string {
   return zone;
 }
 
-const vaultRoot = resolve(env.STRUNA_VAULT_ROOT ?? join(home, "Work/Vaults/Ars Malefica"));
+const vaultRoot = resolve(env.STRUNA_VAULT_ROOT ?? join(home, "Vault"));
 const threadRel = env.STRUNA_THREAD ?? "001 Projects/Threads/Guitar";
 const threadDir = join(vaultRoot, threadRel);
 
@@ -50,7 +50,7 @@ export const config = {
     ["localhost", "127.0.0.1", "[::1]", ...(env.ALLOWED_HOSTS?.split(",") ?? [])].map((h) => h.trim()).filter(Boolean),
   ),
   requireUser: env.REQUIRE_USER || undefined,
-  /** Shared with the Almaz Caddy site, which sends it as X-Edge-Secret after Authelia. */
+  /** Shared with the reverse proxy, which sends it as X-Edge-Secret after its login. */
   edgeSecret: env.EDGE_SECRET_FILE ? readFileSync(env.EDGE_SECRET_FILE, "utf8").trim() || undefined : undefined,
   /** A Unix socket path; when set the server listens there instead of HOST:PORT. */
   socket: env.SOCKET_PATH || undefined,
@@ -58,10 +58,12 @@ export const config = {
   threadRel,
   threadDir,
   practiceDir: join(threadDir, "Practice"),
-  mediaRoot: resolve(env.STRUNA_MEDIA_ROOT ?? join(home, "Documents/Reference Library/Ars Malefica/Guitar")),
+  mediaRoot: resolve(env.STRUNA_MEDIA_ROOT ?? join(home, "Documents/Guitar")),
   stateDir: resolve(env.STRUNA_STATE_DIR ?? (mode === "hosted" ? join(stateHome, suffix) : existingPath(join(stateHome, suffix), join(stateHome, legacySuffix)))),
   cacheDir: resolve(env.STRUNA_CACHE_DIR ?? (mode === "hosted" ? join(cacheHome, suffix) : existingPath(join(cacheHome, suffix), join(cacheHome, legacySuffix)))),
-  calibreReceipt: env.STRUNA_CALIBRE_RECEIPT ?? join(home, ".local/state/guitar-books-from-calibre-20261114.json"),
+  calibreReceipt: env.STRUNA_CALIBRE_RECEIPT || undefined,
+  /** The Calibre-Web address that books in the receipt link to. */
+  calibreUrl: env.STRUNA_CALIBRE_URL?.replace(/\/+$/, "") || undefined,
   timeZone: timeZone(),
   /** Studio mode: the studio folder, extra read-only folders, an optional Guitar Pro collection. */
   home: path(env.STRUNA_HOME || existingPath(join(home, "Struna"), join(home, "Guitar Room"))),

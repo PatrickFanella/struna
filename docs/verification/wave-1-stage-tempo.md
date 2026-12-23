@@ -10,7 +10,7 @@ Checked November 15, 2026 UTC:
 
 - `pnpm typecheck`, `pnpm test` (300 passed), and `pnpm build` passed. Build retains the pre-existing bundle size warning.
 - `node --test server/generic/studio.test.ts web/src/practice/stageTempo.test.ts`: 18 passed, including metadata validation, missing files, the 80 BPM roll target, isolated material records, legacy ambiguity and out-of-range records.
-- `node scripts/smoke-stage-tempo.ts`: passed all nine combinations of 320×700, 390×844 and 1003×814 with Light, Dark and Device. Checked stage entry, manual override, revisit, reload and reset. Screenshots: `/tmp/struna-stage-tempo-nVvE18/shots` on Kvant.
+- `node scripts/smoke-stage-tempo.ts`: passed all nine combinations of 320×700, 390×844 and 1003×814 with Light, Dark and Device. Checked stage entry, manual override, revisit, reload and reset. Screenshots: `/tmp/struna-stage-tempo-nVvE18/shots` on the test machine.
 
 The browser run used a scratch studio and disabled providers. No production data, real audio, Safari or physical phone was tested. GitHub currently has no project CI workflow; local checks are not hosted CI evidence.
 

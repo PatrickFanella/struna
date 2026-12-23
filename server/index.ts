@@ -188,7 +188,7 @@ if (import.meta.main) {
   };
   if (config.socket) {
     // A Unix socket in an owner-only directory: other local accounts cannot connect,
-    // unlike a loopback TCP port. The Almaz tunnel forwards to it over SSH.
+    // unlike a loopback TCP port. A reverse proxy on another host can reach it over SSH.
     const sock = config.socket;
     rmSync(sock, { force: true });
     const old = process.umask(0o177);

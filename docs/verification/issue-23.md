@@ -1,6 +1,6 @@
 # Issue #23: deliberate microphone tools
 
-Verified 2026-11-14 on Kvant, Chromium with synthetic audio streams and a fresh
+Verified 2026-11-14 on Linux, Chromium with synthetic audio streams and a fresh
 scratch Studio. No live data, provider, microphone hardware or deployment used.
 
 ## Checks

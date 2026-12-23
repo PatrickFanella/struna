@@ -15,6 +15,8 @@ export type LibItem = {
   group: string | null;
   alt: string | null;
   calibreId: number | null;
+  /** The book's Calibre-Web page, in the library list, when the server has a Calibre-Web address. */
+  calibreUrl?: string | null;
   thumb: string | null;
   copies: number;
   /** Sheet music that comes with this lesson. */

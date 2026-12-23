@@ -28,7 +28,7 @@ Register hosted handlers once with an explicit required context resolver. Do not
 
 ## Code-grounded inventory
 
-The current app has no public-account mode. `server/config.ts` accepts only personal/Studio. `server/index.ts` opens one `db`, constructs one `Studio`, credential store, Coach and candidate store, and registers global route closures in `server/http.ts`. `guard` and `server/access.ts` protect an owner instance, not multiple players. Expanding an Authelia allowlist would therefore share private state.
+The current app has no public-account mode. `server/config.ts` accepts only personal/Studio. `server/index.ts` opens one `db`, constructs one `Studio`, credential store, Coach and candidate store, and registers global route closures in `server/http.ts`. `guard` and `server/access.ts` protect an owner instance, not multiple players. Expanding a login proxy's allowlist would therefore share private state.
 
 | Surface at the baseline | Hosted boundary and owning follow-up |
 | --- | --- |

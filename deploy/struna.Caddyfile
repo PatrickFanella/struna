@@ -1,16 +1,16 @@
-# Struna: guitar practice app with subscription-backed coach chat. Almaz forwards over SSH to a Unix socket on Kvant.
-# The header_up placeholder is replaced at install with the contents of Kvant ~/.config/guitar-room/edge-secret; the app refuses
-# public-host requests without it, so a container on Almaz that reaches 172.20.0.1:34948 directly cannot skip Authelia.
-http://struna.subcult.tv {
-    import authelia
+# Example Caddy site for an instance behind a reverse proxy on another machine. The proxy reaches
+# Struna's Unix socket through the SSH tunnel in struna-edge-tunnel.service. Replace before installing:
+#
+#   struna.example.org    the public name, also in the unit's ALLOWED_HOSTS
+#   login                 your login snippet; it must set Remote-User (see REQUIRE_USER)
+#   TUNNEL_ADDRESS:PORT   the address the tunnel listens on, as in struna-edge-tunnel.service
+#   __EDGE_SECRET__       the contents of EDGE_SECRET_FILE; the app refuses requests without it, so
+#                         another process that reaches the tunnel directly cannot skip the login
+http://struna.example.org {
+    import login
     header X-Robots-Tag "noindex, nofollow"
-    reverse_proxy 172.20.0.1:34948 {
+    reverse_proxy TUNNEL_ADDRESS:PORT {
         header_up X-Edge-Secret "__EDGE_SECRET__"
         flush_interval -1
     }
-}
-
-# The old name sends people to the new one.
-http://guitar.subcult.tv {
-    redir https://struna.subcult.tv{uri} 302
 }

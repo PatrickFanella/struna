@@ -600,7 +600,7 @@ export function ChatPanel({ open, onClose, onPin }: { open: boolean; onClose?: (
                 <p>{hosted ? "AI coaching is optional. Send shares your question, the displayed context and recent conversation with your OpenAI API account. Coach cannot read material contents or hear recordings. Choose Draft plan proposal to share your current plan and request a preview; only Apply changes Today. Your practice tools work without it." : generic
                   ? "Ask about today's session, a song, a chord, or what to practise next. The coach sees your plan, the stage you are on and the tempo, and can propose plan changes. Review the before/after preview and choose Apply to change Today."
                   : "Ask about today's session, a passage, or a block review. The coach sees the current block, stage and tempo."}</p>
-                {!coaches && st && !st.ok && <p className="notice">{NAMES[state.provider]} is not signed in on {status?.host ?? "Kvant"}: {st.detail}</p>}
+                {!coaches && st && !st.ok && <p className="notice">{NAMES[state.provider]} is not signed in on {status?.host ?? "the server"}: {st.detail}</p>}
                 {offered.length > 0 && !noCoach && <Chips prompts={offered.slice(0, 2)} disabled={!contextReady} more={() => setMore(true)} />}
               </div>
             )}
