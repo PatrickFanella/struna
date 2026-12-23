@@ -2,10 +2,10 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A private web app on Kvant, published at `struna.subcult.tv` behind Authelia. Practice is the default screen and runs today's session from the Ars Malefica practice plan. It has a tuner, a metronome and a Claude/ChatGPT chat that uses the owner's subscriptions.
+**Goal:** A private web app on the owner's server, published behind a login proxy. Practice is the default screen and runs today's session from the vault's practice plan. It has a tuner, a metronome and a Claude/ChatGPT chat that uses the owner's subscriptions.
 
 **Architecture:**
-- Same shape as `~/Work/Lab/practice-coach`: a Node 24 `node:http` server written in TypeScript and run directly by Node, plus a Vite/React single-page app.
+- Same shape as the earlier practice-coach app: a Node 24 `node:http` server written in TypeScript and run directly by Node, plus a Vite/React single-page app.
 - The server reads the vault and writes only new session-log files. It serves vault PDFs from the Guitar thread, stores app state in `node:sqlite`, and streams chat by running the signed-in `claude` and `codex` programs.
 - Audio (metronome, tuner, take recording) runs entirely in the browser.
 
@@ -13,19 +13,19 @@
 - Node 24.22 (type stripping, `node:test`, `node:sqlite`), pnpm, TypeScript 7.
 - Vite 8, React 19, `pdfjs-dist`.
 - Web Audio with an AudioWorklet, MediaRecorder.
-- systemd user unit, Caddy and Authelia on Almaz.
+- systemd user unit, and a reverse proxy with a login on another host.
 
 **Spec:** [`docs/design.md`](../design.md). The visual reference is `design-system.html` in the same folder; its views are `?view=practice|tuner|metronome&theme=light|dark`. Plan B, `2026-11-13-struna-library-tabs.md`, adds the Library and Tabs screens on top of this plan.
 
 ## Global Constraints
 
-- **Repository:** GitHub `PatrickFanella/struna`, private, GitHub workflow; secondary Gitea copy. Checkout at `~/Work/PatrickFanella/struna`. Commit as `SUBCULT Agent <info@subcult.tv>` with `-c commit.gpgsign=false`.
-- **Server:** listens on `HOST=127.0.0.1`, `PORT=5182`. Reject any `Host` not in `localhost`, `127.0.0.1`, `[::1]` or `ALLOWED_HOSTS` (production: `struna.subcult.tv`) with 403. When `REQUIRE_USER` is set (production: `onnwee`), reject requests whose `Remote-User` header differs, with 403. Every response carries `X-Robots-Tag: noindex, nofollow`.
+- **Repository:** GitHub `PatrickFanella/struna`, GitHub workflow. Commit as `SUBCULT Agent <info@subcult.tv>` with `-c commit.gpgsign=false`.
+- **Server:** listens on `HOST=127.0.0.1`, `PORT=5182`. Reject any `Host` not in `localhost`, `127.0.0.1`, `[::1]` or `ALLOWED_HOSTS` (production: the public name) with 403. When `REQUIRE_USER` is set (production: the owner's login), reject requests whose `Remote-User` header differs, with 403. Every response carries `X-Robots-Tag: noindex, nofollow`.
 - **Paths:**
-  - Vault root: `~/Work/Vaults/Ars Malefica` (env `STRUNA_VAULT_ROOT`).
+  - Vault root: env `STRUNA_VAULT_ROOT`.
   - Thread: `001 Projects/Threads/Guitar`.
   - Practice folder: `<thread>/Practice`.
-  - Media root: `~/Documents/Reference Library/Ars Malefica/Guitar` (env `STRUNA_MEDIA_ROOT`).
+  - Media root: env `STRUNA_MEDIA_ROOT`.
   - State: `~/.local/state/struna/`. Cache: `~/.cache/struna/`.
 - **Vault writes:** the app creates new files only, under `<Practice>/Logs/`, and never edits or commits existing notes. Recordings go to `<media>/Recordings/<block-id>/<YYYY-MM-DD>-<label>.<ext>`, not the vault.
 - **Dates:** session dates use time zone `America/Chicago`.
@@ -76,11 +76,11 @@
   - `route(method, path, handler)` registers a route on the router in `server/index.ts`.
   - In production the server serves the built app from `dist/`, falling back to `index.html` for paths without `/api/`.
 
-- [ ] **Step 1:** Use the private GitHub repository `PatrickFanella/struna`. Clone it to `~/Work/PatrickFanella/struna`. Copy `package.json` scripts, engines and dev dependencies from practice-coach, renaming the package to `struna` and dropping CodeMirror. Add `pdfjs-dist`. Run `pnpm install`.
+- [ ] **Step 1:** Clone the GitHub repository `PatrickFanella/struna`. Copy `package.json` scripts, engines and dev dependencies from practice-coach, renaming the package to `struna` and dropping CodeMirror. Add `pdfjs-dist`. Run `pnpm install`.
 - [ ] **Step 2: Write failing tests** in `server/http.test.ts`:
   - `guard` accepts host `localhost:5182`;
   - it rejects `evil.example` with status 403;
-  - with `requireUser: "onnwee"`, a request whose `remote-user` is `mallory` gets 403 and `onnwee` passes;
+  - with `requireUser: "owner"`, a request whose `remote-user` is `mallory` gets 403 and `owner` passes;
   - `send` sets `x-robots-tag` to `noindex, nofollow`.
 - [ ] **Step 3:** Run `pnpm test`. Expected: FAIL, module not found.
 - [ ] **Step 4:** Implement `server/config.ts`, `server/http.ts` and `server/index.ts`, with `GET /api/health` returning `{ ok: true }`.
@@ -345,30 +345,29 @@
   - `buildContext` includes the block title, `Week 1, session 1: decode`, the stage, `72 BPM, eighth notes` and the next instruction text.
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
 - [ ] **Step 3:** Implement.
-  - The system prompt (the same for both providers) tells the coach: you are the owner's guitar practice coach in Ars Malefica; read and follow `.agents/skills/guitar-practice-coach/SKILL.md` when reviewing or planning practice; write only inside `001 Projects/Threads/Guitar/`; never commit or push; Super Productivity is unavailable, so list task changes for the owner instead of making them.
+  - The system prompt (the same for both providers) tells the coach: you are the owner's guitar practice coach in their vault; read and follow `.agents/skills/guitar-practice-coach/SKILL.md` when reviewing or planning practice; write only inside `001 Projects/Threads/Guitar/`; never commit or push; Super Productivity is unavailable, so list task changes for the owner instead of making them.
   - Prefix each user message with `buildContext(...)`. Abort the child when the response closes.
   - Show CLI errors verbatim. Show `notice` when Claude reports an API key source.
   - `Chat.tsx` is a slide-over panel: the provider switch, the conversation list (rename, delete), streaming markdown with `react-markdown` and `remark-gfm` as in practice-coach, and Stop.
 - [ ] **Step 4:** Run the tests. Expected: PASS. Run a live smoke test from the dev server for each provider: ask "What is my next instruction?" and expect an answer that names the Block 01 baseline. Then ask the coach to create `001 Projects/Threads/Guitar/Practice/_chat-write-test.md` (expected: created) and `003 Resources/_chat-write-test.md` (expected: refused). Delete the test file afterwards.
 - [ ] **Step 5:** Commit `feat: coach chat on Claude and ChatGPT subscriptions`.
 
-### Task 11: Deploy behind Authelia and document
+### Task 11: Deploy behind a login proxy and document
 
 **Files:**
 - Create: `deploy/struna.service`, `deploy/struna-edge-tunnel.service`, `deploy/struna.Caddyfile`
 - Modify: `README.md`
-- Modify (vault, outside the repository): Machinum `10-inventory/Host Briefings/kvant.md` and `almaz.md`
 
 **Interfaces:**
 - Consumes: the built app (`pnpm build`) and the server.
 - Produces:
-  - Kvant user unit `struna.service`, a copy of practice-coach's unit with `PORT=5182`, `ALLOWED_HOSTS=struna.subcult.tv`, `REQUIRE_USER=onnwee` and `WorkingDirectory=%h/Work/PatrickFanella/struna`.
-  - Almaz user unit `struna-edge-tunnel.service`, a copy of `practice-coach-edge-tunnel.service` with the forward `172.20.0.1:34948 → 127.0.0.1:5182`. Before choosing 34948, confirm it's free with `ss -ltn | grep 34948`.
-  - Almaz `sites/struna.Caddyfile`, a copy of `practice-coach.Caddyfile` with host `struna.subcult.tv`, the upstream `172.20.0.1:34948` and `flush_interval -1`.
+  - a user unit `struna.service` on the server, with `ALLOWED_HOSTS`, `REQUIRE_USER` and `WorkingDirectory` set;
+  - a user unit `struna-edge-tunnel.service` on the proxy's host, which forwards a private address to the app over SSH;
+  - a Caddy site, `struna.Caddyfile`, that requires a login, adds the edge secret and sets `flush_interval -1`.
 
-- [ ] **Step 1:** Run `pnpm build`. Install and start `struna.service`. Expected: `curl -s -H 'Host: localhost' http://127.0.0.1:5182/api/health` returns `{"ok":true}`, and `curl -s -o /dev/null -w '%{http_code}' -H 'Host: struna.subcult.tv' http://127.0.0.1:5182/api/health` returns `403` (no Remote-User).
-- [ ] **Step 2:** On Almaz, install the tunnel unit and the site file. Back up the main Caddyfile first. Validate the Caddy config in the same way practice-coach's site was validated, then reload.
-- [ ] **Step 3:** Check from outside. `curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://struna.subcult.tv/` should give a 302 to `auth.subcult.tv`. Expected: no page content without login. Record that a signed-in browser session and startup after a reboot are not checked.
-- [ ] **Step 4:** Write the README: purpose; configuration variables; how chat avoids the APIs (adapted from practice-coach); what the app writes; deployment and rollback (`systemctl --user disable --now struna.service`, remove the Almaz site file and tunnel unit, reload Caddy).
-- [ ] **Step 5:** Add a dated section to the Kvant and Almaz host briefings in Machinum, in the style of the Practice Coach entry. Run the documentation audit (`rtk proxy python "/home/onnwee/Work/Vaults/Ars Malefica/scripts/documentation.py" audit`). Commit and push Machinum.
+- [ ] **Step 1:** Run `pnpm build`. Install and start `struna.service`. Expected: `/api/health` with `Host: localhost` returns `{"ok":true}`, and with the public name as `Host` it returns `403` (no Remote-User).
+- [ ] **Step 2:** On the proxy's host, install the tunnel unit and the site file. Back up the main Caddyfile first. Validate the Caddy config, then reload.
+- [ ] **Step 3:** Check from outside that the public address redirects to the login. Expected: no page content without login. Record that a signed-in browser session and startup after a reboot are not checked.
+- [ ] **Step 4:** Write the README: purpose; configuration variables; how chat avoids the APIs (adapted from practice-coach); what the app writes; deployment and rollback (disable the unit, remove the site file and tunnel unit, reload Caddy).
+- [ ] **Step 5:** Record the deployment in the private host notes.
 - [ ] **Step 6:** Commit `chore: deployment units and README` and push to GitHub.

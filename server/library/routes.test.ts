@@ -13,6 +13,7 @@ process.env.STRUNA_MEDIA_ROOT = join(tmp, "media");
 process.env.STRUNA_STATE_DIR = join(tmp, "state");
 process.env.STRUNA_CACHE_DIR = join(tmp, "cache");
 process.env.STRUNA_CALIBRE_RECEIPT = join(fx, "calibre-receipt.json");
+process.env.STRUNA_CALIBRE_URL = "https://calibre.example.org/";
 process.env.STRUNA_NO_SCAN = "1";
 
 const { handle } = await import("../index.ts");
@@ -47,6 +48,9 @@ test("one scan at a time, then search by text and source", async () => {
   assert.ok(r.scannedAt);
   const all = await (await fetch(`${base}/api/library?offset=0`)).json();
   assert.ok(all.total > 5);
+  const book = all.items.find((i: { calibreId: number | null }) => i.calibreId === 1112);
+  assert.equal(book.calibreUrl, "https://calibre.example.org/book/1112");
+  assert.equal(r.items[0].calibreUrl, null);
   assert.equal((await fetch(`${base}/api/library?source=nope`)).status, 400);
 });
 

@@ -9,7 +9,7 @@ const KINDS = new Set<Kind>(["video", "audio", "pdf", "epub", "zip-entry"]);
 const PAGE = 50;
 const DAY = 24 * 3600_000;
 
-export function libraryRoutes(opts: Omit<ScanOptions, "probe" | "pdfTitle"> & { autoScan: boolean; onScan?: () => void }, db: DatabaseSync): void {
+export function libraryRoutes(opts: Omit<ScanOptions, "probe" | "pdfTitle"> & { autoScan: boolean; calibreUrl?: string | undefined; onScan?: () => void }, db: DatabaseSync): void {
   const cache = probeCache(db);
   const titles = pdfTitleCache(db);
   let running: Promise<void> | null = null;
@@ -56,7 +56,8 @@ export function libraryRoutes(opts: Omit<ScanOptions, "probe" | "pdfTitle"> & { 
     if (source && !SOURCES.has(source as Source)) throw new HttpError(400, "unknown source");
     if (kind && !KINDS.has(kind as Kind)) throw new HttpError(400, "unknown kind");
     const r = searchLibrary(db, { q: q.slice(0, 200), ...(source ? { source: source as Source } : {}), ...(kind ? { kind: kind as Kind } : {}), limit: PAGE, offset });
-    send(res, 200, { ...r, scannedAt: scannedAt(db), scanning: Boolean(running), scanError: lastError });
+    const items = r.items.map((i) => ({ ...i, calibreUrl: i.calibreId && opts.calibreUrl ? `${opts.calibreUrl}/book/${i.calibreId}` : null }));
+    send(res, 200, { ...r, items, scannedAt: scannedAt(db), scanning: Boolean(running), scanError: lastError });
   });
 
   route("GET", "/api/library/:id/companions", (_req, res, { params }) => {

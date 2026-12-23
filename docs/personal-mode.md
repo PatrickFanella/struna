@@ -4,10 +4,11 @@
 
 | Variable | Default |
 | --- | --- |
-| `STRUNA_VAULT_ROOT` | `~/Work/Vaults/Ars Malefica` |
+| `STRUNA_VAULT_ROOT` | `~/Vault` |
 | `STRUNA_THREAD` | `001 Projects/Threads/Guitar` |
-| `STRUNA_MEDIA_ROOT` | `~/Documents/Reference Library/Ars Malefica/Guitar` |
-| `STRUNA_CALIBRE_RECEIPT` | `~/.local/state/guitar-books-from-calibre-20261114.json` |
+| `STRUNA_MEDIA_ROOT` | `~/Documents/Guitar` |
+| `STRUNA_CALIBRE_RECEIPT` | None. A JSON list of books copied from Calibre (`calibre_id`, `dest`) |
+| `STRUNA_CALIBRE_URL` | None. A Calibre-Web address; with a receipt, books link to their page there |
 
 The thread contains the practice plan, progress ledger, materials, log template and logs. Practice starts the session named by that plan. The library indexes lesson videos, PDFs, ebooks and sheets; Guitar Pro tabs remain a separate browse-and-play collection. A scan reads the source files and writes its index to SQLite. It does not modify the source files.
 
@@ -15,4 +16,4 @@ Session logs are new files under the thread's `Practice/Logs/` folder. A repeate
 
 The personal coach gets context for the current block, week, session, stage, fragment and tempo. It follows the vault's guitar-practice instructions. Writes are limited to the guitar thread; it cannot commit or push. Use scratch copies of the vault and media folders for tests that write logs, takes or coach notes.
 
-The supplied deployment templates target `struna.subcult.tv`, redirect the previous hostname to it, and use an authenticated reverse proxy, a shared edge secret and a Unix socket. Installed paths and service names are operational state: the personal templates in `deploy/` use Struna unit names but retain the existing checkout, socket and secret paths. They do not migrate a running installation. When updating an existing unit, keep its paths explicit until the corresponding socket, proxy and secret paths have been changed together and checked live.
+The deployment templates in `deploy/` use an authenticated reverse proxy, a shared edge secret and a Unix socket. They hold placeholders for the host names, addresses, login and paths. They do not migrate a running installation. When updating an existing unit, keep its paths explicit until the corresponding socket, proxy and secret paths have been changed together and checked live.

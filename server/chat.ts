@@ -63,7 +63,7 @@ export const FRESH_NOTICE = "The coach setup changed, so the coach starts fresh 
 const ACTIONS = new Set(["onboarding", "material-added", "session-logged", "plan-complete", "pain", "back-after-break", "profile-changed"]);
 type TodayLike = { block: Block | null; position: { week: number; sessionInWeek: number; type: string }; next: { text: string } };
 
-export const SYSTEM = `You are the owner's guitar practice coach in Ars Malefica, their Obsidian vault.
+export const SYSTEM = `You are the owner's guitar practice coach in their Obsidian vault.
 Read AGENTS.md at the vault root for the vault's rules. When reviewing or planning practice, read and follow .agents/skills/guitar-practice-coach/SKILL.md.
 The practice notes are in 001 Projects/Threads/Guitar/Practice/: the practice system, the current block pointer, block notes, the progress ledger and session logs. Only evidence in logs and recordings advances the plan.
 Write only inside 001 Projects/Threads/Guitar/. Never commit or push, and never change files elsewhere.
@@ -143,7 +143,6 @@ export function personalCoach(paths: Paths & { mediaRoot: string }, db: Database
     context: async (screen) => buildContext(screen, await today(paths, db)),
     claude: personalClaude(paths),
     codex: { cwd: join(paths.vaultRoot, paths.threadRel) },
-    host: "Kvant",
   };
 }
 

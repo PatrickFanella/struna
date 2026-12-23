@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 /**
  * Calibre ids by path inside the Guitar folder (for example
  * "Books/Tony Rice Collection Tab Book (Marcel Ardans).pdf"), from the
- * 2026-11-14 copy receipt. No network call.
+ * copy receipt. No network call.
  */
 export async function readCalibreReceipt(path: string | undefined): Promise<Map<string, number>> {
   const out = new Map<string, number>();

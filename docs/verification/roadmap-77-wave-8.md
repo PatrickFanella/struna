@@ -37,7 +37,7 @@ Committed receipts live in `roadmap-77-wave-8/`; full scratch output remains in 
 
 ## Production scope
 
-Deployment is separately authorized by the current owner request. The existing `guitar-room.service` is a single-owner Studio process behind the existing Authelia/edge-secret boundary, with legacy compatible studio/state/cache paths. The release keeps that mode and boundary. It does not turn on public hosted accounts, register OIDC, delete live accounts, run inference, change backup retention or alter payment/support behavior.
+Deployment is separately authorized by the current owner request. The existing `guitar-room.service` is a single-owner Studio process behind the existing login-proxy and edge-secret boundary, with legacy compatible studio/state/cache paths. The release keeps that mode and boundary. It does not turn on public hosted accounts, register OIDC, delete live accounts, run inference, change backup retention or alter payment/support behavior.
 
 A private online SQLite backup passes integrity and is restored to an isolated staging database. Staging startup and read-only health/app/Today/Materials/proposal checks pass, all existing table logical hashes match the backup, and all six Studio file hashes match. Before activation, the operator rechecks active work, captures a fresh backup, builds an immutable release from the exact merged commit, records current inputs and retains the previous release. After activation, live process cwd, authenticated origin APIs, served asset hashes, data integrity/retention and the public authentication gate must be checked. Code rollback repoints the current symlink and restarts only the existing service; it does not restore an old database over later practice data.
 

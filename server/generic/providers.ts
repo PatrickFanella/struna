@@ -49,7 +49,7 @@ export const isLoopback = (host: string) => host === "localhost" || host === "::
 /**
  * Locally hosted: loopback TCP with the access token, and nothing that says it is reached from elsewhere.
  * A non-loopback name in ALLOWED_HOSTS only arrives through a proxy or a tunnel, and REQUIRE_USER only
- * means anything behind Authelia: either one gives the remote defaults, even on loopback TCP.
+ * means anything behind a login proxy: either one gives the remote defaults, even on loopback TCP.
  */
 export function locallyHosted(o: { access: boolean; host: string; allowedHosts: Iterable<string>; requireUser?: string | undefined }): boolean {
   return o.access && isLoopback(o.host) && [...o.allowedHosts].every((h) => isLoopback(h.replace(/:\d+$/, ""))) && !o.requireUser;

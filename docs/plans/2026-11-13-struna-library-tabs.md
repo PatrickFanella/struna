@@ -9,14 +9,14 @@
 - The server streams media with HTTP range support and remuxes `.mkv` files to MP4 once, into a cache.
 - The browser views PDFs with pdf.js (from Plan A), EPUBs with `epubjs`, and plays Guitar Pro files with alphaTab.
 
-**Tech stack:** Plan A's stack, plus `ffmpeg` and `ffprobe` (installed on Kvant), `epubjs`, `@coderline/alphatab`, and `unzip -p` for zip entries.
+**Tech stack:** Plan A's stack, plus `ffmpeg` and `ffprobe` (installed on the server), `epubjs`, `@coderline/alphatab`, and `unzip -p` for zip entries.
 
 **Spec:** [`docs/design.md`](../design.md), sections "Where the material lives", "Library" and "Tabs". Plan A (`2026-11-13-struna-practice.md`) must be complete. This plan uses its `config`, `openDb`, `HttpError`, `send`, `route`, the pdf.js material viewer and the app shell.
 
 ## Global Constraints
 
 - **Plan A's constraints apply.**
-- **Library sources, relative to `config.mediaRoot`** (`~/Documents/Reference Library/Ars Malefica/Guitar`):
+- **Library sources, relative to `config.mediaRoot`** (`STRUNA_MEDIA_ROOT`):
   - `Lesson Videos/ArtistWorks/<Instructor>/*.mp4`;
   - `Lesson Videos/Country Guitar Online/Free Lessons/<slug>/*.{mkv,mp4}` with `*.info.json` (fields `title`, `duration`, `webpage_url`);
   - `Source Archives/Country Guitar Online Assessment Archive - 2026-08-07/` (stream captures in `03-Anonymous-Stream-Archive/{Vimeo,Youtube}/<id>.mp4`, PDFs under `04-WordPress-Media/PDFs` and `01-Public-Articles-and-Resources`);
@@ -24,7 +24,7 @@
   - `Restricted or Rights Review/Music Sheets/*.zip`.
 - **Vault lesson PDFs, under `<thread>/`:** `Practice/Materials/*.pdf`, `Sources/Raw/ArtistWorks/**/*.pdf`, `Sources/Raw/Country Guitar Online/Downloads/**/*.pdf`, `Sources/Raw/Tony Rice/*.pdf`.
 - **Video titles:** CGO titles and descriptions come from the vault article notes, `Sources/Raw/Country Guitar Online/Articles/*.md` (front matter `video-archive:` and its source URL), and fall back to `.info.json` `title`. ArtistWorks titles come from file names: drop the leading `NN_`, the instructor initials and `_ArtistWorks`, and turn `_` into spaces. The archive's duplicate encodings of the same lesson share a group key, the Vimeo or YouTube numeric ID in brackets or the file stem.
-- **Books:** titles are the file names without the extension. The Calibre ID for each book's "Open in Calibre-Web" link (`https://books.subcult.tv/book/<id>`) comes from `~/.local/state/guitar-books-from-calibre-20261114.json`, matched by destination path; no network call at scan time. When a book has both a PDF and an EPUB, it is one item with two formats, PDF preferred.
+- **Books:** titles are the file names without the extension. The Calibre ID for each book's "Open in Calibre-Web" link (`<Calibre-Web address>/book/<id>`) comes from the copy receipt, matched by destination path; no network call at scan time. When a book has both a PDF and an EPUB, it is one item with two formats, PDF preferred.
 - **Tabs:** `Restricted or Rights Review/Guitar Pro Tabs and Wiring/Collection/Guitar_Pro_Tabs/<letter>/<Artist>/<Artist> - <Title>[ (n)].gp3|gp4|gp5`. That's about 21,100 gp3, 3,500 gp4 and 5 gp5 files.
 - **Remux cache:** `~/.cache/struna/remux/<sha1(path)>.mp4`. Copy the video stream. Convert audio to AAC 160k unless it is already `aac` or `mp3`. Evict least-recently-used files once the cache passes 40 GB.
 - **Read-only:** the app never modifies, moves or deletes library files, including `Books/`. Media is served only from inside `mediaRoot` and the thread folder.
@@ -161,5 +161,5 @@
 
 ### Task 6: Release
 
-- [ ] **Step 1:** Run `pnpm test && pnpm build`, then restart `struna.service`. Through `struna.subcult.tv` in a signed-in browser, play a CGO video from the library and open a tab.
-- [ ] **Step 2:** Update the README: sources, the rescan, the remux cache location and limit, and the local book copies with their Calibre-Web links. Update the Kvant briefing entry in Machinum with the cache path and the ffmpeg dependency. Commit and push both.
+- [ ] **Step 1:** Run `pnpm test && pnpm build`, then restart `struna.service`. Through the public address in a signed-in browser, play a CGO video from the library and open a tab.
+- [ ] **Step 2:** Update the README: sources, the rescan, the remux cache location and limit, and the local book copies with their Calibre-Web links. Record the cache path and the ffmpeg dependency in the private host notes.

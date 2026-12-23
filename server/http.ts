@@ -13,16 +13,16 @@ export const NOINDEX = "noindex, nofollow";
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /**
- * Reject requests for unknown hosts and, when `requireUser` is set, requests Authelia did
+ * Reject requests for unknown hosts and, when `requireUser` is set, requests the proxy's login did
  * not sign in as one of its comma-separated users. With `edgeSecret` (production) every request must also carry the
- * secret Caddy adds; without it (development) loopback host names are trusted.
+ * secret the proxy adds; without it (development) loopback host names are trusted.
  */
 export function guard(req: IncomingMessage, opts: { allowedHosts: Set<string>; requireUser?: string | undefined; edgeSecret?: string | undefined }): void {
   const host = (req.headers.host ?? "").replace(/:\d+$/, "");
   if (!opts.allowedHosts.has(host)) throw new HttpError(403, "host not allowed");
   if (opts.edgeSecret) {
-    // Production: the Almaz tunnel endpoint is reachable from that host's containers, which can send
-    // any Host. Caddy adds this secret after Authelia, so every request must carry it, whatever the Host.
+    // Production: other processes on the proxy's host can reach the tunnel endpoint and send any
+    // Host. The proxy adds this secret after its login, so every request must carry it, whatever the Host.
     if (!same(req.headers["x-edge-secret"], opts.edgeSecret)) throw new HttpError(403, "not from the edge");
   } else if (LOOPBACK.has(host)) return; // Development on loopback TCP.
   if (opts.requireUser && !allowedUser(req.headers["remote-user"], opts.requireUser)) throw new HttpError(403, "user not allowed");

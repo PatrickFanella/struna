@@ -1,12 +1,13 @@
 /**
  * Drive the DEPLOYED service in a real Chromium, without opening a TCP port: every
  * browser request is answered from the service's Unix socket, with the edge secret
- * and Remote-User that Caddy would add after Authelia. Read-only by design: it never
+ * and Remote-User that the reverse proxy would add after its login. Read-only by design: it never
  * writes a session log or saves a take, and it deletes the one chat it starts.
  *
  *   node scripts/live-browser-test.ts <screenshot-dir> [--chat]
  *
- * Needs Chromium, and to run as the service's own user on Kvant.
+ * Needs Chromium, and to run on the server as the service's own user, with the service's
+ * EDGE_SECRET_FILE, REQUIRE_USER and STRUNA_VAULT_ROOT, and STRUNA_ORIGIN set to its public address.
  */
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { request } from "node:http";
@@ -20,15 +21,16 @@ const out = resolve(process.argv[2] ?? "live-test");
 const withChat = process.argv.includes("--chat");
 mkdirSync(out, { recursive: true });
 const sock = process.env.SOCKET_PATH ?? `${process.env.XDG_RUNTIME_DIR}/struna/http.sock`;
-const secret = readFileSync(join(homedir(), ".config/struna/edge-secret"), "utf8").trim();
-const ORIGIN = "https://struna.subcult.tv";
+const secret = readFileSync(process.env.EDGE_SECRET_FILE ?? join(homedir(), ".config/struna/edge-secret"), "utf8").trim();
+const user = (process.env.REQUIRE_USER ?? "").split(",")[0]!.trim();
+const ORIGIN = process.env.STRUNA_ORIGIN ?? "https://struna.example.org";
 const CHUNK = 4 * 1024 * 1024;
-const logsDir = join(homedir(), "Work/Vaults/Ars Malefica/001 Projects/Threads/Guitar/Practice/Logs");
+const logsDir = join(process.env.STRUNA_VAULT_ROOT ?? join(homedir(), "Vault"), "001 Projects/Threads/Guitar/Practice/Logs");
 const logsBefore = readdirSync(logsDir).sort().join("|");
 
 function viaSocket(method: string, path: string, headers: Record<string, string>, body?: Buffer): Promise<{ status: number; headers: Record<string, string>; body: Buffer }> {
   return new Promise((ok, fail) => {
-    const h: Record<string, string> = { ...headers, host: "struna.subcult.tv", "x-edge-secret": secret, "remote-user": "onnwee" };
+    const h: Record<string, string> = { ...headers, host: new URL(ORIGIN).host, "x-edge-secret": secret, "remote-user": user };
     // Open-ended ranges on big media are answered in chunks, as a browser's follow-up requests would be.
     const r = /^bytes=(\d+)-$/.exec(h.range ?? "");
     if (r) h.range = `bytes=${r[1]}-${Number(r[1]) + CHUNK - 1}`;

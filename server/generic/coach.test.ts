@@ -89,7 +89,7 @@ test("the instructions carry the plan schema and the rules a coach of any level 
   for (const s of ["Six Strings", "profile.json", "coach-notes.md", "plan/archive/", "materials/links.json", "logs/", "Recordings/", "/lib/tabs", '"save": true', "Never add a URL you have not opened", "Never copy out a whole song's tab, notation or lyrics", "official or licensed chart", "YouTube", "free mode", "Today:", "numbness", "Do not diagnose", "too hard", "too easy", "at most one question", "[Struna]", "left-handed", "no term without a one-line explanation"]) {
     assert.ok(sys.includes(s), s);
   }
-  assert.ok(!/Kvant|Obsidian|vault|Ars Malefica/i.test(sys));
+  assert.ok(!/Obsidian|vault/i.test(sys));
   // Sent on every turn as an argument: keep it well under what a command line holds.
   assert.ok(sys.length < 12_000, String(sys.length));
 });

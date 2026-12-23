@@ -1,22 +1,28 @@
-# Existing personal-install template: the unit is branded Struna while the
-# checkout, socket and secret paths stay compatible. Change these paths together
-# with the tunnel and proxy only during a separately verified deployment.
+# Example user unit for personal mode behind a reverse proxy. Replace before installing:
+#
+#   CHECKOUT             the folder holding this repository, after `pnpm install && pnpm build`
+#   VAULT, MEDIA         the Obsidian vault and the Guitar media folder (docs/personal-mode.md)
+#   struna.example.org   the public name
+#   LOGIN                the Remote-User the proxy's login sends for the owner
+#   NODE                 the full path of Node 24 or later (`command -v node`)
 [Unit]
 Description=Struna (practice app with subscription-backed coach chat)
 After=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=%h/Work/PatrickFanella/guitar-room
+WorkingDirectory=CHECKOUT
 Environment=NODE_ENV=production
-RuntimeDirectory=guitar-room
+RuntimeDirectory=struna
 RuntimeDirectoryMode=0700
-Environment=SOCKET_PATH=%t/guitar-room/http.sock
-Environment=EDGE_SECRET_FILE=%h/.config/guitar-room/edge-secret
-Environment=ALLOWED_HOSTS=struna.subcult.tv,guitar.subcult.tv
-Environment=REQUIRE_USER=onnwee
-Environment=PATH=%h/.local/share/mise/shims:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
-ExecStart=%h/.local/share/mise/shims/node server/index.ts
+Environment="STRUNA_VAULT_ROOT=VAULT"
+Environment="STRUNA_MEDIA_ROOT=MEDIA"
+Environment=SOCKET_PATH=%t/struna/http.sock
+Environment=EDGE_SECRET_FILE=%h/.config/struna/edge-secret
+Environment=ALLOWED_HOSTS=struna.example.org
+Environment=REQUIRE_USER=LOGIN
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=NODE server/index.ts
 Restart=on-failure
 RestartSec=5
 UMask=0077

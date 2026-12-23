@@ -6,7 +6,8 @@
  *
  *   node scripts/smoke-library.ts <vault-copy> <state-dir> <cache-dir> <screenshot-prefix>
  *
- * Needs `pnpm build`, Chromium, and STRUNA_MEDIA_ROOT (default: the real Guitar folder).
+ * Needs `pnpm build`, Chromium, STRUNA_MEDIA_ROOT (the real Guitar folder), and STRUNA_CALIBRE_RECEIPT
+ * and STRUNA_CALIBRE_URL for the Calibre link.
  */
 import { spawn } from "node:child_process";
 import { chromium, type Page } from "playwright-core";
@@ -58,7 +59,7 @@ try {
   await pdfCheck("vault PDF", "Mirek Hulan", (x: any) => x.source === "vault");
   await pdfCheck("Music Sheets zip PDF", "Real Book Of Blues", (x: any) => x.source === "sheets");
   const tr = await pdfCheck("Tony Rice Collection Tab Book", "Tony Rice Collection Tab Book", (x: any) => x.source === "books");
-  report("Calibre link", (await p.locator('a[href^="https://books.subcult.tv/book/"]').getAttribute("href")) === `https://books.subcult.tv/book/${tr.calibreId}`, String(tr.calibreId));
+  report("Calibre link", Boolean(tr.calibreUrl) && (await p.getByRole("link", { name: "Open in Calibre-Web" }).getAttribute("href")) === tr.calibreUrl, String(tr.calibreId));
   await p.screenshot({ path: `${out}-pdf.png` });
   await open("Unlocking the Neck");
   const epubOk = await p.waitForFunction(() => { const f = document.querySelector(".epubpage iframe") as HTMLIFrameElement | null; return Boolean(f?.contentDocument?.body?.innerText.trim().length); }, null, { timeout: 30000 }).then(() => true, () => false);
